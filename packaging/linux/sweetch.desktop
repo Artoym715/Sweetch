@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Sweetch
+Exec=sweetch -- %F
+Terminal=false
+NoDisplay=true
+MimeType=application/octet-stream;inode/directory;

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Service
+MimeType=all/all;
+Actions=OpenSweetch;
+X-KDE-Protocol=file
+
+[Desktop Action OpenSweetch]
+Name=Open Sweetch
+Name[ru]=Открыть Sweetch
+Exec=sweetch -- %F

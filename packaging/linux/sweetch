@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -u
+umask 077
+
+log_dir=${XDG_STATE_HOME:-"$HOME/.local/state"}/sweetch
+log_file=$log_dir/sweetch.log
+if ! mkdir -p -- "$log_dir" || ! touch -- "$log_file"; then
+    printf 'Sweetch: cannot open log %s\n' "$log_file" >&2
+    exit 1
+fi
+
+log() {
+    printf '%s %s launcher %s\n' "$(date -Iseconds)" "$1" "$2" >> "$log_file"
+}
+
+app_dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
+if [[ ! -x "$app_dir/Sweetch.App.Linux" ]]; then
+    log ERROR 'stage=launch missing executable Sweetch.App.Linux'
+    printf 'Sweetch: missing executable Sweetch.App.Linux. Log: %s\n' "$log_file" >&2
+    exit 126
+fi
+
+level=${LOG_LEVEL:-INFO}
+case ${level^^} in
+    WARN|ERROR) ;;
+    *) log INFO "stage=launch arguments=$#" ;;
+esac
+
+exec 3> >(tee -a -- "$log_file" >&2)
+logger_pid=$!
+"$app_dir/Sweetch.App.Linux" "$@" 2>&3 3>&-
+status=$?
+exec 3>&-
+wait "$logger_pid"
+if (( status != 0 )); then
+    log ERROR "stage=exit code=$status"
+    printf 'Sweetch: exit code %s. Log: %s\n' "$status" "$log_file" >&2
+fi
+exit "$status"
