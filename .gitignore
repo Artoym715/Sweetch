@@ -6,3 +6,8 @@ artifacts/
 *.user
 .vs/
 TestResults/
+/.agents/
+/.ai-factory/
+/.ai-factory.json
+/.codex/
+/.opencode/
